@@ -1,5 +1,6 @@
 import type { Lang } from '../data/types'
 import { arPages, enPages, frPages } from './pages'
+import { arPages2, enPages2, frPages2 } from './pages2'
 
 const arBase = {
   'nav.home': 'الرئيسية',
@@ -14,7 +15,7 @@ const arBase = {
   'nav.qr': 'رمز QR',
   'nav.language': 'اللغة',
 
-  'hero.badge': 'بوابة موحدة · 16 قطاعاً · 58 ولاية · 4 لغات',
+  'hero.badge': 'بوابة موحدة · {sectors} قطاعاً · 58 ولاية · 4 لغات',
   'hero.title': 'كل الخدمات… بين يديك ومن منزلك',
   'hero.subtitle':
     '«سهلي» يدلّك على الرابط الرسمي لكل خدمة عمومية — وطنية ومحلية — بحسب ولايتك وبلديتك، ويتيح لك التقييم ورفع الشكاوى في مكان واحد.',
@@ -35,7 +36,7 @@ const arBase = {
   'region.south': 'الجنوب',
 
   'stats.sectors': 'قطاعاً رئيسياً',
-  'stats.sectors.sub': 'من الحالة المدنية إلى الخارجية',
+  'stats.sectors.sub': 'من الحالة المدنية إلى الدفاع الوطني',
   'stats.services': 'خدمة وطنية',
   'stats.services.sub': 'بروابط رسمية',
   'stats.wilayas': 'الولايات المغطاة',
@@ -43,7 +44,7 @@ const arBase = {
   'stats.langs': 'لغات الواجهة',
   'stats.langs.sub': 'عربية · فرنسية · إنجليزية · أمازيغية',
 
-  'sectors.title': 'القطاعات الـ16',
+  'sectors.title': 'القطاعات الـ{n}',
   'sectors.sub': 'اختر قطاعاً لعرض خدماته وروابطها الرسمية',
   'sectors.all': 'كل الخدمات',
 
@@ -132,7 +133,7 @@ const frBase: Record<BaseKey, string> = {
   'nav.qr': 'Code QR',
   'nav.language': 'Langue',
 
-  'hero.badge': 'Portail unifié · 16 secteurs · 58 wilayas · 4 langues',
+  'hero.badge': 'Portail unifié · {sectors} secteurs · 58 wilayas · 4 langues',
   'hero.title': 'Tous les services… entre vos mains',
   'hero.subtitle':
     '« Sahli » vous oriente vers le lien officiel de chaque service public — national et local — selon votre wilaya et votre commune, et vous permet d’évaluer et de réclamer au même endroit.',
@@ -153,7 +154,7 @@ const frBase: Record<BaseKey, string> = {
   'region.south': 'Sud',
 
   'stats.sectors': 'secteurs principaux',
-  'stats.sectors.sub': "De l'état civil aux affaires étrangères",
+  'stats.sectors.sub': "De l'état civil à la défense nationale",
   'stats.services': 'services nationaux',
   'stats.services.sub': 'Avec liens officiels',
   'stats.wilayas': 'wilayas couvertes',
@@ -161,7 +162,7 @@ const frBase: Record<BaseKey, string> = {
   'stats.langs': "langues d'interface",
   'stats.langs.sub': 'Arabe · Français · Anglais · Tamazight',
 
-  'sectors.title': 'Les 16 secteurs',
+  'sectors.title': 'Les {n} secteurs',
   'sectors.sub': 'Choisissez un secteur pour voir ses services et liens officiels',
   'sectors.all': 'Tous les services',
 
@@ -248,7 +249,7 @@ const enBase: Record<BaseKey, string> = {
   'nav.qr': 'QR code',
   'nav.language': 'Language',
 
-  'hero.badge': 'One portal · 16 sectors · 58 wilayas · 4 languages',
+  'hero.badge': 'One portal · {sectors} sectors · 58 wilayas · 4 languages',
   'hero.title': 'All services… at your fingertips',
   'hero.subtitle':
     '“Sahli” points you to the official link of every public service — national and local — for your wilaya and commune, and lets you rate services and file complaints in one place.',
@@ -269,7 +270,7 @@ const enBase: Record<BaseKey, string> = {
   'region.south': 'South',
 
   'stats.sectors': 'main sectors',
-  'stats.sectors.sub': 'From civil status to foreign affairs',
+  'stats.sectors.sub': 'From civil status to national defence',
   'stats.services': 'national services',
   'stats.services.sub': 'With official links',
   'stats.wilayas': 'wilayas covered',
@@ -277,7 +278,7 @@ const enBase: Record<BaseKey, string> = {
   'stats.langs': 'interface languages',
   'stats.langs.sub': 'Arabic · French · English · Tamazight',
 
-  'sectors.title': 'The 16 sectors',
+  'sectors.title': 'The {n} sectors',
   'sectors.sub': 'Pick a sector to see its services and official links',
   'sectors.all': 'All services',
 
@@ -351,10 +352,10 @@ const enBase: Record<BaseKey, string> = {
   'assistant.note': 'The prototype relies on keyword matching. The full version needs a language model and a services database.',
 }
 
-const ar = { ...arBase, ...arPages }
+const ar = { ...arBase, ...arPages, ...arPages2 }
 export type StringKey = keyof typeof ar
-const fr: Record<StringKey, string> = { ...frBase, ...frPages }
-const en: Record<StringKey, string> = { ...enBase, ...enPages }
+const fr: Record<StringKey, string> = { ...frBase, ...frPages, ...frPages2 }
+const en: Record<StringKey, string> = { ...enBase, ...enPages, ...enPages2 }
 
 /** Tamazight is a draft (brief §5): core buttons and slogan only, French fallback elsewhere. */
 const ber: Partial<Record<StringKey, string>> = {

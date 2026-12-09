@@ -1,3 +1,6 @@
+import { localServices } from './localServices'
+import { services } from './services'
+
 /**
  * Mock activity data for the 58 wilayas + approximate geography for the map.
  * Brief §3: "الرسم والمواقع تقريبية، وأرقام النشاط تجريبية" — positions and numbers are illustrative.
@@ -91,7 +94,7 @@ function build(code: number): WilayaStats {
     requests,
     openComplaints: Math.max(1, Math.round(requests * (0.0012 + rnd() * 0.0016))),
     satisfaction: Math.round((3.1 + rnd() * 1.6) * 10) / 10,
-    services: { national: 39, local: 9 },
+    services: { national: services.length, local: localServices.length },
   }
   return { ...base, ...FIXED[code] }
 }

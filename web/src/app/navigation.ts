@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from 'react-router'
 import type { StringKey } from '../i18n/strings'
 
-export type NavTarget = 'home' | 'services' | 'assistant' | 'map' | 'citizen' | 'stats'
+export type NavTarget = 'home' | 'services' | 'assistant' | 'map' | 'citizen' | 'emergency' | 'stats'
 
 export const navItems: { id: NavTarget; key: StringKey }[] = [
   { id: 'home', key: 'nav.home' },
@@ -9,6 +9,7 @@ export const navItems: { id: NavTarget; key: StringKey }[] = [
   { id: 'assistant', key: 'nav.assistant' },
   { id: 'map', key: 'nav.map' },
   { id: 'citizen', key: 'nav.citizen' },
+  { id: 'emergency', key: 'nav.emergency' },
   { id: 'stats', key: 'nav.stats' },
 ]
 
@@ -20,6 +21,7 @@ export const routes: Record<NavTarget, string> = {
   assistant: '/assistant',
   map: '/map',
   citizen: '/citizen',
+  emergency: '/emergency',
   stats: '/stats',
 }
 

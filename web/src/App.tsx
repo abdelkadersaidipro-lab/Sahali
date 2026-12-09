@@ -6,9 +6,11 @@ import { Header } from './components/Header'
 import { Overlays } from './components/Overlays'
 import { AssistantPage } from './pages/AssistantPage'
 import { CitizenPage } from './pages/CitizenPage'
+import { EmergencyPage } from './pages/EmergencyPage'
+import { GuidePage } from './pages/GuidePage'
 import { LoginPage } from './pages/LoginPage'
 import { MapPage } from './pages/MapPage'
-import { StatsPage } from './pages/StatsPage'
+import { DataPage, StatsPage } from './pages/StatsPage'
 import { HomePage } from './pages/HomePage'
 import { ServicesPage } from './pages/ServicesPage'
 
@@ -47,6 +49,9 @@ export default function App() {
             <Route path="map" element={<MapPage />} />
             <Route path="citizen" element={<CitizenPage />} />
             <Route path="stats" element={<StatsPage />} />
+            <Route path="stats/data" element={<DataPage />} />
+            <Route path="emergency" element={<EmergencyPage />} />
+            <Route path="guide" element={<GuidePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

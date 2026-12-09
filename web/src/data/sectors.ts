@@ -1,5 +1,11 @@
 import {
+  BarChart3,
   BookOpen,
+  Car,
+  Landmark,
+  Shield,
+  TrendingUp,
+  Vote,
   Briefcase,
   Building2,
   Camera,
@@ -98,6 +104,36 @@ export const sectors: Sector[] = [
     id: 'foreign', icon: Globe,
     name: { ar: 'الخارجية والجالية بالخارج', fr: 'Affaires étrangères et diaspora' },
     desc: { ar: 'الخدمات القنصلية ومرافقة الجالية الوطنية والمسافرين', fr: 'Services consulaires, diaspora et protection des voyageurs' },
+  },
+  {
+    id: 'commune', icon: Landmark,
+    name: { ar: 'البلدية والجماعات المحلية', fr: 'Commune et collectivités locales' },
+    desc: { ar: 'وثائق الحالة المدنية عبر الإنترنت وخدمات البلدية والشكاوى المحلية', fr: "Actes d'état civil en ligne, services communaux et réclamations locales" },
+  },
+  {
+    id: 'industry', icon: Car,
+    name: { ar: 'الصناعة والمركبات', fr: 'Industrie et véhicules' },
+    desc: { ar: 'اقتناء السيارات والدراجات النارية المصنّعة محلياً، والإطارات والعجلات', fr: 'Achat de voitures et motos produites localement, pneus et jantes' },
+  },
+  {
+    id: 'investment', icon: TrendingUp,
+    name: { ar: 'الاقتصاد والاستثمار', fr: 'Économie et investissement' },
+    desc: { ar: 'ترقية الاستثمار، العقار الاقتصادي، وربط المستثمرين بحاملي المشاريع', fr: 'Promotion de l’investissement, foncier économique et mise en relation des porteurs de projets' },
+  },
+  {
+    id: 'elections', icon: Vote,
+    name: { ar: 'الانتخابات', fr: 'Élections' },
+    desc: { ar: 'التسجيل في القوائم الانتخابية والمعلومات المتعلقة بالعملية الانتخابية', fr: 'Inscription sur les listes électorales et informations sur les scrutins' },
+  },
+  {
+    id: 'statistics', icon: BarChart3,
+    name: { ar: 'الإحصائيات والبيانات', fr: 'Statistiques et données' },
+    desc: { ar: 'المؤسسات الرسمية المنتجة للبيانات والإحصائيات الوطنية', fr: 'Institutions officielles qui produisent les données et statistiques nationales' },
+  },
+  {
+    id: 'defense', icon: Shield,
+    name: { ar: 'الدفاع الوطني', fr: 'Défense nationale' },
+    desc: { ar: 'وزارة الدفاع الوطني، التسجيل المسبق للتجنيد والتوظيف، والخدمة الوطنية', fr: 'Ministère de la Défense, pré-inscription au recrutement et service national' },
   },
 ]
 

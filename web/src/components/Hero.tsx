@@ -121,17 +121,20 @@ function ServiceSearch() {
                 return (
                   <li key={s.id}>
                     <a
-                      href={s.url}
+                      href={s.url ?? undefined}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center gap-3 px-4 py-3 transition hover:bg-surface-2"
+                      aria-disabled={!s.url}
+                      className={`flex items-center gap-3 px-4 py-3 transition hover:bg-surface-2 ${s.url ? '' : 'cursor-default'}`}
                     >
                       <sec.icon className="h-5 w-5 shrink-0 text-brand" strokeWidth={1.8} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold">{pick(s.name, lang)}</span>
-                        <span className="block truncate text-xs text-muted">{pick(s.provider, lang)}</span>
+                        <span className="block truncate text-xs text-muted">
+                          {s.url ? pick(s.provider, lang) : t('link.pending')}
+                        </span>
                       </span>
-                      <ExternalLink className="h-4 w-4 shrink-0 text-muted" />
+                      {s.url && <ExternalLink className="h-4 w-4 shrink-0 text-muted" />}
                     </a>
                   </li>
                 )
@@ -206,7 +209,7 @@ export function Hero() {
         <div className="min-w-0">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium">
             <Sparkles className="h-3.5 w-3.5 text-gold" />
-            {t('hero.badge')}
+            {t('hero.badge', { sectors: String(sectors.length) })}
           </span>
           <h1 className="mt-6 font-display text-4xl leading-[1.25] font-bold text-balance sm:text-5xl lg:text-[3.6rem]">
             {t('hero.title')}

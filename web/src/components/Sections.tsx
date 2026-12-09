@@ -1,4 +1,4 @@
-import { ArrowRight, BarChart3, Bell, BotMessageSquare, ChevronRight, ExternalLink, Globe, LayoutGrid, Map, MapPin, Megaphone, SquareArrowOutUpRight } from 'lucide-react'
+import { ArrowRight, BarChart3, Bell, BotMessageSquare, ChevronRight, FileText, Siren, ExternalLink, Globe, LayoutGrid, Map, MapPin, Megaphone, SquareArrowOutUpRight } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useApp } from '../app/AppContext'
 import { localServices } from '../data/localServices'
@@ -10,7 +10,7 @@ import { serviceCount, type StringKey } from '../i18n/strings'
 import { Badge, Container, IconChip, SectionHeading, type ChipTone } from './ui'
 import { WilayaSelect } from './WilayaSelect'
 import { Link } from 'react-router'
-import { servicesPath, useNavTo, type NavTarget } from '../app/navigation'
+import { routes, servicesPath } from '../app/navigation'
 
 const card = 'rounded-2xl border border-line bg-surface'
 
@@ -46,7 +46,7 @@ export function SectorsGrid() {
     <section id="sectors" className="py-14 sm:py-16">
       <Container>
         <SectionHeading
-          title={t('sectors.title')}
+          title={t('sectors.title', { n: String(sectors.length) })}
           subtitle={t('sectors.sub')}
           action={
             <Link
@@ -78,7 +78,7 @@ export function SectorsGrid() {
 
 export function PopularServices() {
   const { lang, t } = useApp()
-  const popular = services.filter((s) => s.popular)
+  const popular = services.filter((s) => s.popular && s.url)
   return (
     <section className="pb-14 sm:pb-16">
       <Container>
@@ -95,7 +95,7 @@ export function PopularServices() {
                 <h3 className="mt-4 font-display text-lg font-bold">{pick(s.name, lang)}</h3>
                 <p className="mt-1 text-xs text-muted">{pick(s.provider, lang)}</p>
                 <a
-                  href={s.url}
+                  href={s.url ?? undefined}
                   target="_blank"
                   rel="noreferrer"
                   className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-brand hover:underline"
@@ -144,34 +144,34 @@ export function LocalServices() {
   )
 }
 
-const tools: { id: NavTarget; icon: LucideIcon; tone: ChipTone; key: 'assistant' | 'map' | 'citizen' | 'stats' }[] = [
-  { id: 'assistant', icon: BotMessageSquare, tone: 'brand', key: 'assistant' },
-  { id: 'map', icon: Map, tone: 'gold', key: 'map' },
-  { id: 'citizen', icon: Megaphone, tone: 'red', key: 'citizen' },
-  { id: 'stats', icon: BarChart3, tone: 'blue', key: 'stats' },
+const tools: { to: string; icon: LucideIcon; tone: ChipTone; key: 'assistant' | 'map' | 'citizen' | 'stats' | 'emergency' | 'guide' }[] = [
+  { to: routes.assistant, icon: BotMessageSquare, tone: 'brand', key: 'assistant' },
+  { to: routes.map, icon: Map, tone: 'gold', key: 'map' },
+  { to: routes.citizen, icon: Megaphone, tone: 'red', key: 'citizen' },
+  { to: routes.emergency, icon: Siren, tone: 'red', key: 'emergency' },
+  { to: '/guide', icon: FileText, tone: 'gold', key: 'guide' },
+  { to: routes.stats, icon: BarChart3, tone: 'blue', key: 'stats' },
 ]
 
 export function CitizenTools() {
   const { t } = useApp()
-  const navigate = useNavTo()
   return (
     <section className="py-14 sm:py-16">
       <Container>
         <SectionHeading title={t('tools.title')} subtitle={t('tools.sub')} />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {tools.map((tool) => (
-            <article key={tool.id} className={`${card} flex flex-col p-5`}>
+            <article key={tool.key} className={`${card} flex flex-col p-5`}>
               <IconChip icon={tool.icon} tone={tool.tone} />
               <h3 className="mt-4 font-display text-lg font-bold">{t(`tools.${tool.key}`)}</h3>
               <p className="mt-2 flex-1 text-xs leading-relaxed text-muted">{t(`tools.${tool.key}.desc`)}</p>
-              <button
-                type="button"
-                onClick={() => navigate(tool.id)}
+              <Link
+                to={tool.to}
                 className="mt-4 inline-flex items-center gap-1 self-start text-sm font-semibold text-brand hover:underline"
               >
                 {t(`tools.${tool.key}.cta`)}
                 <ChevronRight className="h-4 w-4 rtl:rotate-180" />
-              </button>
+              </Link>
             </article>
           ))}
         </div>

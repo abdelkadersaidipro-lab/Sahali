@@ -19,7 +19,10 @@ export interface Service {
   sectorId: string
   name: Localized
   provider: Localized
-  url: string
+  /** Official link; `null` while the official address is still being verified. */
+  url: string | null
+  /** True for online platforms where the procedure itself can be done. */
+  online?: boolean
   keywords: string[]
   popular?: boolean
   /** Short card title on the sector page (defaults to `name`). */

@@ -175,6 +175,77 @@ const intents: Intent[] = [
     },
     serviceIds: ['cnrc', 'anade'],
   },
+  {
+    id: 'emergency',
+    keywords: ['طوارئ', 'نجده', 'اسعاف', 'حريق', 'حادث', 'الحمايه المدنيه', 'شرطه', 'درك', 'urgence', 'pompiers', 'police', 'accident', 'incendie'],
+    reply: {
+      ar: 'في حالة الطوارئ: الحماية المدنية 14، الشرطة 17، الدرك الوطني 1055، الرقم الأخضر للشرطة 1548. تجد كل الأرقام ودليل المستشفيات واستمارة الإبلاغ عن الحوادث في صفحة «الطوارئ».',
+      fr: "En urgence : Protection civile 14, police 17, Gendarmerie 1055, numéro vert de la police 1548. Tous les numéros, l'annuaire des hôpitaux et le formulaire de signalement sont dans la page « Urgences ».",
+    },
+  },
+  {
+    id: 'birth',
+    keywords: ['شهاده الميلاد', 'شهادات الميلاد', 'عقد الميلاد', '12s', 'acte de naissance', 'extrait de naissance'],
+    reply: {
+      ar: 'يمكنك استخراج شهادة الميلاد عبر البوابة الوطنية للخدمات الرقمية DZDS بعد إنشاء حساب، أو من بلدية مكان الميلاد. المقيمون بالخارج يطلبون شهادة 12S عبر منصتها الإلكترونية. التفاصيل في «دليل الإجراءات».',
+      fr: "Vous pouvez obtenir l'acte de naissance sur le portail DZDS après création d'un compte, ou à la commune de naissance. Les Algériens résidant à l'étranger demandent le 12S sur sa plateforme dédiée. Détails dans le « Guide des démarches ».",
+    },
+    serviceIds: ['dzds', 'demande12s'],
+  },
+  {
+    id: 'residence',
+    keywords: ['شهاده الاقامه', 'شهادة الإقامة', 'اقامه', 'certificat de résidence', 'résidence'],
+    reply: {
+      ar: 'شهادة الإقامة تُطلب من بلدية مكان الإقامة أو عبر منصة DZDS بعد تسجيل الدخول. إذا كنت تقيم لدى أحد أقاربك فستحتاج عادةً إلى شهادة إيواء.',
+      fr: "Le certificat de résidence se demande à la commune de résidence ou sur DZDS après connexion. Si vous êtes hébergé chez un proche, une attestation d'hébergement est généralement demandée.",
+    },
+    serviceIds: ['dzds'],
+  },
+  {
+    id: 'elections',
+    keywords: ['انتخاب', 'ناخب', 'قوائم انتخابيه', 'élection', 'electoral', 'électeur'],
+    reply: {
+      ar: 'للتحقق من تسجيلك في القوائم الانتخابية أو طلب التسجيل، استعمل بوابة خدمات السلطة الوطنية المستقلة للانتخابات.',
+      fr: "Pour vérifier votre inscription sur les listes électorales ou vous inscrire, utilisez le portail de services de l'ANIE.",
+    },
+    serviceIds: ['anie-services', 'anie'],
+  },
+  {
+    id: 'vehicles',
+    keywords: ['سياره', 'سيارات', 'فيات', 'دراجه', 'اطارات', 'إطارات', 'عجلات', 'نفطال', 'voiture', 'fiat', 'moto', 'pneu'],
+    reply: {
+      ar: 'التسجيل لاقتناء سيارات فيات يتم عبر موقعها الرسمي فقط، وحجز الإطارات عبر منصة نفطال e-Mahata. احذر المنصات المزيّفة التي تطلب الدفع أو بياناتك.',
+      fr: "La pré-inscription Fiat se fait uniquement sur son site officiel, et la réservation de pneus sur la plateforme Naftal e-Mahata. Méfiez-vous des faux sites qui demandent un paiement ou vos données.",
+    },
+    serviceIds: ['fiat', 'emahata'],
+  },
+  {
+    id: 'investment',
+    keywords: ['استثمار', 'مستثمر', 'عقار اقتصادي', 'شراكه', 'investissement', 'investir', 'foncier'],
+    reply: {
+      ar: 'الوكالة الجزائرية لترقية الاستثمار AAPI ترافق المستثمرين، ويتم طلب العقار الاقتصادي عبر المنصة الرقمية للمستثمر.',
+      fr: "L'AAPI accompagne les investisseurs ; le foncier économique se demande via la plateforme numérique de l'investisseur.",
+    },
+    serviceIds: ['aapi-platform', 'aapi'],
+  },
+  {
+    id: 'defense',
+    keywords: ['تجنيد', 'جيش', 'خدمه وطنيه', 'الخدمة الوطنية', 'recrutement', 'armée', 'service national'],
+    reply: {
+      ar: 'التسجيل المسبق للتجنيد والتوظيف يتم حصرياً عبر الموقع الرسمي لوزارة الدفاع الوطني، ولا يعني التسجيل المسبق القبول النهائي.',
+      fr: "La pré-inscription au recrutement se fait exclusivement sur le site officiel du ministère de la Défense nationale ; elle ne vaut pas admission.",
+    },
+    serviceIds: ['mdn-recruitment', 'national-service'],
+  },
+  {
+    id: 'statistics',
+    keywords: ['احصائيات', 'إحصائيات', 'بيانات', 'سعر الصرف', 'statistiques', 'données', 'taux de change'],
+    reply: {
+      ar: 'البيانات الرسمية ينشرها الديوان الوطني للإحصائيات ONS وبنك الجزائر. تجد أيضاً مؤشرات المنصة في جناح «الإحصائيات».',
+      fr: "Les données officielles sont publiées par l'ONS et la Banque d'Algérie. Les indicateurs de la plateforme sont dans l'espace « Statistiques ».",
+    },
+    serviceIds: ['ons', 'bank-of-algeria'],
+  },
 ]
 
 const FALLBACK: Localized = {

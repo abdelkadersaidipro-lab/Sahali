@@ -1,12 +1,31 @@
-import { ChevronLeft, RefreshCw, Table2, BarChart3 } from 'lucide-react'
+import {
+  BarChart3,
+  ChevronLeft,
+  Database,
+  ExternalLink,
+  Globe,
+  Hospital,
+  LayoutGrid,
+  MapPin,
+  MonitorSmartphone,
+  Phone,
+  RefreshCw,
+  Table2,
+  Trash2,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useApp } from '../app/AppContext'
 import { Container, PageHeader, Segmented } from '../components/ui'
+import { wilayaStats } from '../data/activity'
 import { getDashboard, monthlyComplaints, type Period } from '../data/dashboard'
+import { emergencyNumbers, hospitals, loadIncidents } from '../data/emergency'
+import { loadRequests } from '../data/requests'
 import { sectors } from '../data/sectors'
-import { pick } from '../data/types'
-import { findWilaya } from '../data/wilayas'
+import { services, servicesBySector } from '../data/services'
+import { pick, type Region } from '../data/types'
+import { findWilaya, wilayas } from '../data/wilayas'
 import { formatDate, formatNumber, monthNames, percentSign, type StringKey } from '../i18n/strings'
 
 const card = 'rounded-3xl border border-line bg-surface p-5 sm:p-6'
@@ -28,6 +47,7 @@ export function StatsPage() {
 
   return (
     <Container className="pb-14">
+      <StatsTabs />
       <PageHeader
         title={t('dash.title')}
         subtitle={
@@ -411,6 +431,233 @@ function MonthlyComplaints() {
           ))}
         </div>
       </div>
+    </ChartCard>
+  )
+}
+
+/* ======================================================================
+ * Statistics & data wing — indicators about the platform itself
+ * ====================================================================== */
+
+/** Tabs switching between the dashboard and the data wing. */
+export function StatsTabs() {
+  const { t } = useApp()
+  const { pathname } = useLocation()
+  const tabs = [
+    { to: '/stats', key: 'stats.tab.dashboard' as StringKey },
+    { to: '/stats/data', key: 'stats.tab.data' as StringKey },
+  ]
+  return (
+    <nav aria-label={t('nav.stats')} className="pt-6 sm:pt-8">
+      <div className="inline-flex rounded-xl border border-line bg-surface p-1">
+        {tabs.map((tab) => {
+          const active = pathname === tab.to
+          return (
+            <Link
+              key={tab.to}
+              to={tab.to}
+              aria-current={active ? 'page' : undefined}
+              className={`rounded-lg px-4 py-2 text-sm transition ${active ? 'bg-brand-soft font-bold text-brand' : 'text-muted hover:text-ink'}`}
+            >
+              {t(tab.key)}
+            </Link>
+          )
+        })}
+      </div>
+    </nav>
+  )
+}
+
+export function DataPage() {
+  const { lang, t, notify } = useApp()
+  // Bumped after clearing storage so the counts below are read again.
+  const [, setLocalVersion] = useState(0)
+
+  const kpis: { value: number; key: StringKey; icon: LucideIcon; to?: string }[] = [
+    { value: services.length, key: 'data.kpi.national', icon: Globe, to: '/services' },
+    { value: services.filter((s) => s.online).length, key: 'data.kpi.online', icon: MonitorSmartphone, to: '/services' },
+    { value: sectors.length, key: 'data.kpi.sectors', icon: LayoutGrid, to: '/services' },
+    { value: wilayas.length, key: 'data.kpi.wilayas', icon: MapPin, to: '/map' },
+    { value: hospitals.length, key: 'data.kpi.hospitals', icon: Hospital, to: '/emergency' },
+    { value: emergencyNumbers.length, key: 'data.kpi.emergency', icon: Phone, to: '/emergency' },
+  ]
+
+  const bySector = sectors
+    .map((s) => ({ sectorId: s.id, value: servicesBySector(s.id).length }))
+    .sort((a, b) => b.value - a.value)
+
+  const regions = (['north', 'highlands', 'south'] as Region[]).map((region) => {
+    const codes = wilayas.filter((w) => w.region === region).map((w) => w.code)
+    const stats = codes.map((c) => wilayaStats[c])
+    return {
+      region,
+      count: codes.length,
+      requests: stats.reduce((n, s) => n + s.requests, 0),
+      satisfaction: stats.reduce((n, s) => n + s.satisfaction, 0) / stats.length,
+    }
+  })
+  const totalRequests = regions.reduce((n, r) => n + r.requests, 0)
+
+  const reqs = loadRequests()
+  const local = [
+    { key: 'data.local.complaints' as StringKey, value: reqs.filter((r) => r.kind === 'complaint').length, to: '/citizen' },
+    { key: 'data.local.suggestions' as StringKey, value: reqs.filter((r) => r.kind === 'suggestion').length, to: '/citizen' },
+    { key: 'data.local.ratings' as StringKey, value: reqs.filter((r) => r.kind === 'rating').length, to: '/citizen' },
+    { key: 'data.local.incidents' as StringKey, value: loadIncidents().length, to: '/emergency' },
+  ]
+
+  const clearLocal = () => {
+    try {
+      localStorage.removeItem('sahli.requests')
+      localStorage.removeItem('sahli.incidents')
+    } catch {
+      // Storage blocked: nothing to clear.
+    }
+    setLocalVersion((v) => v + 1)
+    notify(t('data.local.cleared'))
+  }
+
+  const sources = [
+    { id: 'ons', name: services.find((s) => s.id === 'ons')!, desc: t('data.ons') },
+    { id: 'bank-of-algeria', name: services.find((s) => s.id === 'bank-of-algeria')!, desc: t('data.boa') },
+  ]
+
+  return (
+    <Container className="pb-14">
+      <StatsTabs />
+      <PageHeader title={t('data.title')} subtitle={t('data.sub')} />
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
+        {kpis.map((k) => (
+          <Link key={k.key} to={k.to ?? '/'} className={`${card} !p-4 transition hover:border-brand/40 sm:!p-5`}>
+            <k.icon className="h-5 w-5 text-brand" strokeWidth={1.8} />
+            <p className="mt-3 font-display text-3xl font-bold tabular-nums sm:text-4xl">{formatNumber(lang, k.value)}</p>
+            <p className="mt-1 text-xs text-muted sm:text-sm">{t(k.key)}</p>
+          </Link>
+        ))}
+      </div>
+
+      <ServicesBySector data={bySector} />
+
+      <section className={`${card} mt-5`}>
+        <h2 className="font-display text-xl font-bold sm:text-2xl">{t('data.regions')}</h2>
+        <p className="mt-1 mb-5 text-sm text-muted">{t('data.regionsSub')}</p>
+        <div className="grid gap-4 md:grid-cols-3">
+          {regions.map((r) => {
+            const share = Math.round((r.requests / totalRequests) * 100)
+            return (
+              <div key={r.region} className="rounded-2xl bg-surface-2 p-5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="font-display text-xl font-bold">{t(`region.${r.region}` as const)}</h3>
+                  <span className="text-xs text-muted">{t('data.wilayasN', { n: String(r.count) })}</span>
+                </div>
+                <p className="mt-3 font-display text-3xl font-bold tabular-nums">{formatNumber(lang, r.requests)}</p>
+                <p className="text-xs text-muted">
+                  {share}
+                  {percentSign(lang)} {t('data.share')}
+                </p>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface" role="img" aria-label={`${share}${percentSign(lang)}`}>
+                  <div className="h-full rounded-full bg-chart-green" style={{ width: `${share}%` }} />
+                </div>
+                <p className="mt-3 text-sm">
+                  {t('data.avgSat')}: <span className="font-bold tabular-nums">{formatNumber(lang, r.satisfaction, 1)} / 5</span>
+                </p>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <section className={card}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="font-display text-xl font-bold sm:text-2xl">{t('data.local')}</h2>
+              <p className="mt-1 text-sm text-muted">{t('data.localSub')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={clearLocal}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted transition hover:border-dz-red/40 hover:text-dz-red"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              {t('data.local.clear')}
+            </button>
+          </div>
+          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-live="polite">
+            {local.map((l) => (
+              <li key={l.key}>
+                <Link to={l.to} className="block rounded-2xl bg-surface-2 p-4 text-center transition hover:bg-brand-soft">
+                  <p className="font-display text-3xl font-bold tabular-nums">{l.value}</p>
+                  <p className="mt-1 text-xs text-muted">{t(l.key)}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className={card}>
+          <h2 className="font-display text-xl font-bold sm:text-2xl">{t('data.sources')}</h2>
+          <p className="mt-1 text-sm text-muted">{t('data.sourcesSub')}</p>
+          <ul className="mt-5 space-y-3">
+            {sources.map((s) => (
+              <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-surface-2 p-4">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                  <Database className="h-5 w-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold">{pick(s.name.name, lang)}</p>
+                  <p className="text-xs text-muted">{s.desc}</p>
+                </div>
+                <a
+                  href={s.name.url ?? undefined}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-hover"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  {t('data.visit')}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </Container>
+  )
+}
+
+function ServicesBySector({ data }: { data: { sectorId: string; value: number }[] }) {
+  const { lang, t } = useApp()
+  const [hover, setHover] = useState<string | null>(null)
+  const max = Math.max(...data.map((d) => d.value))
+  const name = (id: string) => pick(sectors.find((s) => s.id === id)!.name, lang)
+  return (
+    <ChartCard
+      title={t('data.bySector')}
+      subtitle={t('data.bySectorSub')}
+      table={<DataTable head={[t('chart.col.sector'), t('data.col.services')]} rows={data.map((d) => [name(d.sectorId), String(d.value)])} />}
+    >
+      <ul className="grid gap-x-8 gap-y-1 lg:grid-cols-2" onMouseLeave={() => setHover(null)}>
+        {data.map((d) => {
+          const active = hover === d.sectorId
+          return (
+            <li
+              key={d.sectorId}
+              onMouseEnter={() => setHover(d.sectorId)}
+              className={`grid grid-cols-[minmax(0,13rem)_minmax(0,1fr)_1.5rem] items-center gap-3 rounded-lg px-2 py-1 transition ${active ? 'bg-surface-2' : ''}`}
+            >
+              <Link to={`/services/${d.sectorId}`} className="truncate text-xs hover:text-brand sm:text-sm">
+                {name(d.sectorId)}
+              </Link>
+              <div className="h-3 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={`${name(d.sectorId)}: ${d.value}`}>
+                <div className={`h-full rounded-full ${active ? 'bg-brand-hover' : 'bg-chart-green'}`} style={{ width: `${(d.value / max) * 100}%` }} />
+              </div>
+              <span className={`text-end text-xs tabular-nums ${active ? 'font-bold text-ink' : 'text-muted'}`}>{d.value}</span>
+            </li>
+          )
+        })}
+      </ul>
     </ChartCard>
   )
 }

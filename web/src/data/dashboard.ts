@@ -4,11 +4,12 @@ import { seeded, wilayaStats } from './activity'
 
 export type Period = 'week' | 'month' | 'year'
 
-/** Requests (official-link opens) per sector for one month. Sum ≈ 118.000. */
+/** Requests (official-link opens) per sector for one month (22 sectors, sum ≈ 136.600). */
 const sectorRequestsMonth: Record<string, number> = {
   civil: 15085, higher: 12827, jobs: 11698, utilities: 10810, housing: 8659, social: 8204,
   tax: 7411, transport: 7304, education: 7250, business: 6360, health: 5562, justice: 5014,
   foreign: 4153, culture: 3092, tourism: 2312, agriculture: 2256,
+  commune: 6920, industry: 4870, defense: 2610, investment: 1930, elections: 1320, statistics: 940,
 }
 
 const complaintsMonth = { done: 328, progress: 126, new: 74 }

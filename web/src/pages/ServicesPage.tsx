@@ -1,10 +1,11 @@
-import { ChevronLeft, Info, LayoutGrid, Search } from 'lucide-react'
+import { ChevronLeft, FileText, Hospital, Info, LayoutGrid, Search } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { useApp } from '../app/AppContext'
 import { servicesPath } from '../app/navigation'
 import { LocalCard, NationalCard } from '../components/ServiceCards'
 import { Container } from '../components/ui'
+import { hospitals } from '../data/emergency'
 import { localServices } from '../data/localServices'
 import { findSector, sectors } from '../data/sectors'
 import { searchServices, servicesBySector } from '../data/services'
@@ -46,6 +47,14 @@ function SectorView({ sectorId }: { sectorId?: string }) {
             .map((s) => ({ kind: 'local', service: s }))
     return [...national, ...local]
   }, [kind, query, sectorId])
+
+  // Cross-links to the procedures guide and hospital directory where relevant.
+  const related =
+    sectorId === 'civil' || sectorId === 'commune'
+      ? { to: '/guide', icon: FileText, text: t('tools.guide.desc'), cta: t('tools.guide.cta') }
+      : sectorId === 'health'
+        ? { to: '/emergency', icon: Hospital, text: t('hospitals.sub', { n: String(hospitals.length) }), cta: t('hospitals.title') }
+        : null
 
   const title = sector ? pick(sector.name, lang) : t('services.allTitle')
   const subtitle = sector ? pick(sector.desc, lang) : t('services.allSub')
@@ -123,6 +132,19 @@ function SectorView({ sectorId }: { sectorId?: string }) {
         <Container className="grid gap-6 lg:grid-cols-[18.75rem_minmax(0,1fr)] lg:gap-8">
           <SectorNav activeId={sectorId} />
           <div>
+            {related && (
+              <Link
+                to={related.to}
+                className="mb-5 flex items-center gap-3 rounded-2xl border border-brand/20 bg-brand-soft px-5 py-4 text-sm transition hover:border-brand/50"
+              >
+                <related.icon className="h-5 w-5 shrink-0 text-brand" />
+                <span className="flex-1">{related.text}</span>
+                <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-brand">
+                  {related.cta}
+                  <ChevronLeft className="h-4 w-4 ltr:rotate-180" />
+                </span>
+              </Link>
+            )}
             {items.length === 0 ? (
               <p className="rounded-2xl border border-dashed border-line bg-surface px-6 py-14 text-center text-sm text-muted">
                 {t('services.empty')}

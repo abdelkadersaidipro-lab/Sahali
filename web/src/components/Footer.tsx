@@ -54,7 +54,7 @@ const footerLangs: { id: Lang; label: string }[] = [
 ]
 
 export function Footer() {
-  const { lang, t, setLang, setQrOpen, notify } = useApp()
+  const { lang, t, setLang, setQrOpen } = useApp()
   const navigate = useNavTo()
   const route = useNavigate()
 
@@ -62,6 +62,7 @@ export function Footer() {
     { key: 'nav.services', target: 'services' },
     { key: 'nav.assistant', target: 'assistant' },
     { key: 'nav.map', target: 'map' },
+    { key: 'footer.emergency', target: 'emergency' },
     { key: 'footer.dashboard', target: 'stats' },
   ]
   const footerSectors = ['civil', 'higher', 'health', 'housing'].map((id) => sectors.find((s) => s.id === id)!)
@@ -97,8 +98,8 @@ export function Footer() {
           <button type="button" className={link} onClick={() => setQrOpen(true)}>
             {t('footer.qr')}
           </button>
-          <button type="button" className={link} onClick={() => notify(t('soon'))}>
-            {t('footer.faq')}
+          <button type="button" className={link} onClick={() => route('/guide')}>
+            {t('footer.guide')}
           </button>
         </FooterCol>
       </Container>
